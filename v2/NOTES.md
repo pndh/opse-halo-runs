@@ -158,3 +158,19 @@ Length adapts to difficulty: median chars on AMC 7.8k (base) → 8.4k (v3), on H
 
 Next (22:50 UTC): avg@16 of v3 round 2 (job `6b1342945f905d98005784bf`), v3 rounds 3–4 (job
 `6b134294dccc34da944f9edd`), and v4 (majority-vote shortest-answer selection, job `6b1330d95f905d9800573bcb`).
+
+### 23:05 UTC: v3 round 3, v4, base avg@16
+
+- **v3 round 3 stopped by the health check:** rollouts from the v3 round-2 model, 184/632 (29%) within 6k, mean 5,437
+  tokens, no looping (0/16). The concise teacher holds length for one round, then it grows. v3's final model is round 2.
+- **v4** (concise teacher + 8 samples, train only on the 3 shortest majority-agreeing rollouts; 77/158 problems had a
+  majority in both rounds, 231 rows per round, kept rows ~30% shorter than all completed):
+
+| | AMC23 | AIME24 | AIME25 | AIME26 | HMMT26 | Avg | Median answer | Hit 16k |
+|---|---|---|---|---|---|---|---|---|
+| v4 round 2 (avg@4) | 80.6 | 38.3 | 38.3 | 33.3 | 19.7 | **42.0** | 30.1k chars | 29.9% |
+
+  Training on short answers did not make the model short: with `sdpg_sft_coef: 0`, the rollouts only choose *where*
+  the KL is taken. Nothing trains the student to stop where they stop. Majority-agreeing problems also skew easy
+  (77/158), so v4 saw fewer hard problems than v3.
+- **Base avg@16 (seed 17): 39.4** (AMC 78.6, AIME24 36.0, AIME25 30.6, AIME26 31.9, HMMT 19.9). Paper: 38.7; run 1: 39.2.
