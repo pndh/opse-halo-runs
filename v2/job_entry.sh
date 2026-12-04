@@ -45,6 +45,6 @@ fi
 ROUNDS=${ROUNDS:-4} N=${N:-4} GA=${GA:-32} MAXSTEPS=-1 POOL=$CODE/data/pool.jsonl bash $CODE/opse_rounds.sh || exit 1
 # Evals are named by the last round, so a later resume to more rounds doesn't reuse a stale result.
 R=${ROUNDS:-4}
-stage "quick eval (avg@4)"; ev r${R}_quick /dev/shm/merged 4; ev base_quick $BASE 4; stage "QUICK DONE"
+stage "quick eval (avg@4)"; ev r${R}_quick /dev/shm/merged 4; [ "${EVAL_BASE:-1}" = 1 ] && ev base_quick $BASE 4; stage "QUICK DONE"
 [ "${QUICK_ONLY:-0}" = 1 ] && exit 0
 stage "full eval (avg@16)"; ev r${R} /dev/shm/merged 16; ev base $BASE 16; stage "ALL DONE"

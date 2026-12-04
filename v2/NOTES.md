@@ -107,3 +107,25 @@ About $12 spent before the full run.
 - Contamination check: training pool vs AIME/HMMT/AMC eval items.
 - General check (instruction following, knowledge, math, tool use) on base vs ours.
 - Install the `halo-competition` GitHub App on `pndh/halo-private` and `pndh/halo`.
+
+### Answer length (from the quick-eval dumps)
+
+| | Median answer (chars) | Hit the 16k-token limit | Truncated answers that loop |
+|---|---|---|---|
+| Base | 14,104 | 2.1% | 2/14 |
+| Round 1 | 15,604 | 6.6% | 2/43 |
+| Round 2 | 29,198 | 29.9% | 0/195 |
+
+The drift shows up as runaway length, not collapse: round 2's truncated answers are real reasoning that ran out of
+room. Its +4.5 comes despite 30% truncation, so its finished answers are much more accurate, but it costs about twice
+the tokens. The writeup reports length alongside accuracy.
+
+## v3: OPSE with a length budget, job `6b133043dccc34da944f52ec` (from 21:30 UTC)
+
+Same as v2 except: the frozen teacher's hint also asks for a concise solution (no restating, no re-checking correct
+work), which the student never sees, so distillation has to build brevity into the model; and rollouts must finish
+within 6k tokens instead of 8k (`train_v3.yaml`, `GEN_MAX=6144`). 2 rounds from base, then quick eval. Target:
+v2-level accuracy at base-level length. Metrics: accuracy, tokens per answer, truncation, accuracy under an 8k budget.
+
+Planned after v3: τ²-bench (airline/retail) for base, v2 round 2 and v3, to see whether the length growth carries over
+to agentic tool use, and to cover the judges' tool-use check.
