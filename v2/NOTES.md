@@ -70,6 +70,23 @@ Next: quick eval (avg@4) of base, round 1 and round 2 (job `6b131d515f905d980056
 whether the drift costs accuracy. If it does, v3 anchors the student: `sdpg_sft_coef` ≈ 0.1, or Halo's
 `reference_kl_coef` to the base model, plus an alarm baseline carried across rounds.
 
+### Quick eval of rounds 1–2 (avg@4, seed 17, max 16k tokens), job `6b131d515f905d980056ec3f`
+
+| | AMC23 | AIME24 | AIME25 | AIME26 | HMMT26 | Avg |
+|---|---|---|---|---|---|---|
+| Base | 76.9 | 38.3 | 32.5 | 28.3 | 20.5 | **39.3** |
+| Round 1 | 80.6 | 44.2 | 32.5 | 33.3 | 16.7 | **41.5** |
+| Round 2 | 80.0 | 40.8 | 35.8 | 42.5 | 19.7 | **43.8** |
+
+The drift has not cost accuracy so far: +2.2 after round 1, +4.5 after round 2. Base avg@4 here is 39.3 vs 40.4 in run 1
+(same script and seed), so ~1–2 points is noise on this eval. Round 2's eval took 35 min vs 15–17 min for base and
+round 1, because its answers are longer.
+
+Then, in parallel (21:20 UTC): job `6b132e1c5f905d9800573046` resumes the full run for round 3 and quick-evals it
+(`ROUNDS=3 QUICK_ONLY=1`); job `6b132e1c5f905d9800573048` runs avg@16 on base and round 2 (`RUN=eval16`).
+Evals are now named by round (`r3_quick`, `r2`, ...), so a later resume can't reuse a stale result.
+
+
 ## Costs (HF credits on huynp2, H200 at $5/h)
 
 | Job | Time | Result |
@@ -79,7 +96,8 @@ whether the drift costs accuracy. If it does, v3 anchors the student: `sdpg_sft_
 | smoke, attempt 3 | 15 min | passed, but showed bug 3 |
 | smoke 2 | 13 min | passed, continuation verified |
 | full | 50 min | rounds 1–2 done, cancelled for drift |
-| quick eval base, r1, r2 | running | |
+| quick eval base, r1, r2 | 70 min | +2.2 / +4.5 over base |
+| round 3 + quick eval; avg@16 base + r2 | running | |
 
 About $12 spent before the full run.
 

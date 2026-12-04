@@ -4,7 +4,7 @@
 export REPO=pndhpndh/opse-v2 RUN=${RUN:-smoke} CODE=/opse/code OUT=/out/${RUN:-smoke}
 mkdir -p $OUT
 if [ "${RESUME:-0}" = 1 ]; then   # pull the previous attempt's outputs (adapters, evals, logs) back into $OUT
-  hf download $REPO --repo-type dataset --include "runs/$RUN/*" --local-dir /prev > /dev/null 2>&1 && cp -r /prev/runs/$RUN/. $OUT/ \
+  hf download $REPO --repo-type dataset --include "runs/${RESUME_FROM:-$RUN}/*" --local-dir /prev > /dev/null 2>&1 && cp -r /prev/runs/${RESUME_FROM:-$RUN}/. $OUT/ \
     && echo "[hf_job] resumed: $(ls $OUT | tr '\n' ' ')" || echo "[hf_job] nothing to resume for $RUN"
 fi
 sync(){ hf upload $REPO $OUT runs/$RUN --repo-type dataset --commit-message "sync $RUN" > /tmp/sync.log 2>&1 || tail -2 /tmp/sync.log; }

@@ -23,15 +23,17 @@ _ev(){ [ -f $OUT/evals/$1/math.json ] && { echo "[resume] $1 eval exists, skippi
     /venvs/vllm/bin/python eval_math.py --model $2 --data data/math_all.jsonl --k $3 --seeds 17 --max-tokens 16384 \
         --dump $OUT/evals/$1/math_dump.jsonl --out $OUT/evals/$1/math.json > $OUT/evals/$1.log 2>&1;
       python3 score_math.py $OUT/evals/$1/math_dump.jsonl >> $OUT/evals/$1.log 2>&1; grep "\[eval\]" $OUT/evals/$1.log; }
-# EVAL_ROUNDS="1 2": quick eval (avg@4) of base and of each listed round's adapter (restored by RESUME=1), no training.
+# EVAL_ROUNDS="1 2": eval base and each listed round's adapter (restored by RESUME=1), no training.
+# EVAL_K=4 (default, names *_quick) or 16 (names without suffix); EVAL_BASE=0 skips base.
 if [ -n "${EVAL_ROUNDS:-}" ]; then
-  stage "quick eval (avg@4): base"; ev base_quick $BASE 4
+  K=${EVAL_K:-4}; SFX=$([ $K = 4 ] && echo _quick || echo "")
+  [ "${EVAL_BASE:-1}" = 1 ] && { stage "eval (avg@$K): base"; ev base$SFX $BASE $K; }
   for r in $EVAL_ROUNDS; do
     [ -f $OUT/adapter_r$r/adapter_model.safetensors ] || { stage "EVAL FAILED (no adapter_r$r)"; exit 1; }
-    stage "quick eval (avg@4): round $r"; rm -rf /dev/shm/merged
+    stage "eval (avg@$K): round $r"; rm -rf /dev/shm/merged
     python3 $CODE/merge_lora.py --base $BASE --ckpt $OUT/adapter_r$r --out /dev/shm/merged > $W/merge_r$r.log 2>&1 \
       || { tail -5 $W/merge_r$r.log; stage "EVAL FAILED (merge r$r)"; exit 1; }
-    ev r${r}_quick /dev/shm/merged 4
+    ev r${r}$SFX /dev/shm/merged $K
   done
   stage "EVAL DONE"; exit 0
 fi
@@ -41,6 +43,8 @@ if [ "${SMOKE:-0}" = 1 ]; then
   stage "SMOKE DONE"; exit 0
 fi
 ROUNDS=${ROUNDS:-4} N=${N:-4} GA=${GA:-32} MAXSTEPS=-1 POOL=$CODE/data/pool.jsonl bash $CODE/opse_rounds.sh || exit 1
-mkdir -p $OUT/evals/{v2_quick,base_quick,v2,base}
-stage "quick eval (avg@4)"; ev v2_quick /dev/shm/merged 4; ev base_quick $BASE 4; stage "QUICK DONE"
-stage "full eval (avg@16)"; ev v2 /dev/shm/merged 16; ev base $BASE 16; stage "ALL DONE"
+# Evals are named by the last round, so a later resume to more rounds doesn't reuse a stale result.
+R=${ROUNDS:-4}
+stage "quick eval (avg@4)"; ev r${R}_quick /dev/shm/merged 4; ev base_quick $BASE 4; stage "QUICK DONE"
+[ "${QUICK_ONLY:-0}" = 1 ] && exit 0
+stage "full eval (avg@16)"; ev r${R} /dev/shm/merged 16; ev base $BASE 16; stage "ALL DONE"
