@@ -42,7 +42,7 @@ if [ "${SMOKE:-0}" = 1 ]; then
   ROUNDS=2 N=2 GA=8 MAXSTEPS=4 POOL=$W/pool.jsonl bash $CODE/opse_rounds.sh || exit 1
   stage "SMOKE DONE"; exit 0
 fi
-ROUNDS=${ROUNDS:-4} N=${N:-4} GA=${GA:-32} MAXSTEPS=-1 POOL=$CODE/data/pool.jsonl bash $CODE/opse_rounds.sh || exit 1
+ROUNDS=${ROUNDS:-4} N=${OPSE_N:-4} GA=${OPSE_GA:-32} MAXSTEPS=-1 POOL=$CODE/data/pool.jsonl bash $CODE/opse_rounds.sh || exit 1
 # Evals are named by the last round, so a later resume to more rounds doesn't reuse a stale result.
 R=${ROUNDS:-4}
 stage "quick eval (avg@4)"; ev r${R}_quick /dev/shm/merged 4; [ "${EVAL_BASE:-1}" = 1 ] && ev base_quick $BASE 4; stage "QUICK DONE"

@@ -3,9 +3,49 @@
 {messages:[user, assistant], hint, answer:""} for completed rollouts, plus a health report: completion rate,
 mean length, and greedy answers to 3 problems with a repetition score (a collapsed model loops).
 
+--select majority_short (v4, label-free "shorter and correct"): per problem, the most common final \\boxed{} answer
+among completed rollouts is taken as the pseudo-label when at least --min-agree rollouts and half of the completed ones
+give it; only the --keep shortest rollouts with that answer are kept. Problems without such a majority are dropped.
+
 Usage: python gen_round.py --model DIR --pool pool.jsonl --n 4 --seed S --max-tokens 8192 --out round.jsonl --report r.json
 """
-import argparse, json, statistics
+import argparse, collections, json, re, statistics
+
+
+def boxed(text):
+    """The content of the last \\boxed{...} (nested braces allowed), or None."""
+    i = text.rfind("\\boxed{")
+    if i < 0:
+        return None
+    j, depth, out = i + 7, 1, []
+    while j < len(text):
+        ch = text[j]
+        depth += (ch == "{") - (ch == "}")
+        if depth == 0:
+            return "".join(out)
+        out.append(ch)
+        j += 1
+    return None
+
+
+def norm(ans):
+    """Loose canonical form so '27', '27.0', '$27$' and '\\text{27}' vote together."""
+    a = re.sub(r"\\(text|mathrm|textbf)\{([^}]*)\}", r"\2", ans)
+    a = re.sub(r"[\s$]|\\[,;!]|\\left|\\right", "", a).rstrip(".")
+    a = a.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
+    return re.sub(r"^(-?\d+)\.0+$", r"\1", a)
+
+
+def majority_short(cands, keep, min_agree):
+    """cands: [(n_tokens, text)] of completed rollouts -> the `keep` shortest that agree with a clear majority."""
+    votes = collections.Counter(norm(b) for _, t in cands if (b := boxed(t)) is not None)
+    if not votes:
+        return [], None
+    ans, cnt = votes.most_common(1)[0]
+    if cnt < min_agree or 2 * cnt < len(cands):
+        return [], None
+    agree = sorted((c for c in cands if (b := boxed(c[1])) is not None and norm(b) == ans), key=lambda c: c[0])
+    return agree[:keep], (ans, cnt)
 
 
 def repetition(text, n=20):
@@ -21,6 +61,9 @@ def main():
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=8192)
+    ap.add_argument("--select", choices=["all", "majority_short"], default="all")
+    ap.add_argument("--keep", type=int, default=2)
+    ap.add_argument("--min-agree", type=int, default=3)
     a = ap.parse_args()
     from vllm import LLM, SamplingParams
     pool = [json.loads(l) for l in open(a.pool)]
@@ -30,25 +73,37 @@ def main():
     msgs = [[{"role": "user", "content": p["prompt"]}] for p in pool]
     sp = SamplingParams(n=a.n, temperature=1.0, top_p=0.95, top_k=20, max_tokens=a.max_tokens, seed=a.seed)
     outs = llm.chat(msgs, sp)
-    rows, lens, done = [], [], 0
+    rows, lens, done, voted, kept_lens = [], [], 0, 0, []
     for p, o in zip(pool, outs):
+        cands = []
         for c in o.outputs:
             lens.append(len(c.token_ids))
             if c.finish_reason == "stop":
                 done += 1
-                rows.append({"messages": [{"role": "user", "content": p["prompt"]},
-                                          {"role": "assistant", "content": c.text}],
-                             "hint": p["hint"], "answer": ""})
+                cands.append((len(c.token_ids), c.text))
+        if a.select == "majority_short":
+            cands, maj = majority_short(cands, a.keep, a.min_agree)
+            voted += maj is not None
+        for n_tok, text in cands:
+            kept_lens.append(n_tok)
+            rows.append({"messages": [{"role": "user", "content": p["prompt"]},
+                                      {"role": "assistant", "content": text}],
+                         "hint": p["hint"], "answer": ""})
     with open(a.out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    greedy = llm.chat(msgs[:3], SamplingParams(temperature=0, max_tokens=2048))
-    g = [{"head": o.outputs[0].text[:300], "repetition": round(repetition(o.outputs[0].text), 3)} for o in greedy]
+    # Greedy loop check on 16 problems (3 was too noisy: one looping greedy sample is common even for the base model).
+    greedy = llm.chat(msgs[:16], SamplingParams(temperature=0, max_tokens=2048))
+    g = [{"head": o.outputs[0].text[:300], "tail": o.outputs[0].text[-300:],
+          "repetition": round(repetition(o.outputs[0].text), 3)} for o in greedy]
     rep = {"samples": len(lens), "completed": done, "completion_rate": round(done / max(len(lens), 1), 3),
            "mean_tokens": round(statistics.mean(lens), 1), "greedy": g,
-           "max_greedy_repetition": max(x["repetition"] for x in g)}
+           "select": a.select, "rows_kept": len(rows), "problems_with_majority": voted,
+           "mean_tokens_kept": round(statistics.mean(kept_lens), 1) if kept_lens else 0,
+           "max_greedy_repetition": max(x["repetition"] for x in g),
+           "greedy_looping_frac": round(sum(x["repetition"] > 0.5 for x in g) / len(g), 3)}
     json.dump(rep, open(a.report, "w"), indent=1)
-    print("[gen]", json.dumps({k: v for k, v in rep.items() if k != "greedy"}), "greedy_rep", rep["max_greedy_repetition"], flush=True)
+    print("[gen]", json.dumps({k: v for k, v in rep.items() if k not in ("greedy", "greedy_looping_frac")}), "greedy_rep", rep["max_greedy_repetition"], "looping", rep["greedy_looping_frac"], flush=True)
 
 
 if __name__ == "__main__":

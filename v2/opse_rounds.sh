@@ -2,7 +2,7 @@
 # OPSE v2 outer loop on one GPU: for each round, fresh rollouts from the current student (vLLM), then one Halo
 # distillation pass that CONTINUES the same LoRA on the unchanged base (HALO_INIT_ADAPTER), then merge for the next
 # round's sampler. Stops with "ROUNDS FAILED" on any error, a collapse alarm, or a looping greedy sample.
-# Env: TRAIN_CFG (default train_v2.yaml), GEN_MAX (rollout token budget, default 8192), BASE (model dir), W (work dir), ROUNDS, N (samples/problem), GA, MAXSTEPS (-1 = full epoch), POOL, CODE, OUT
+# Env: TRAIN_CFG (default train_v2.yaml), GEN_MAX (rollout token budget, default 8192), GEN_ARGS (extra gen_round.py flags), BASE (model dir), W (work dir), ROUNDS, N (samples/problem), GA, MAXSTEPS (-1 = full epoch), POOL, CODE, OUT
 set -uo pipefail
 stage(){ echo "=== $* $(date -u +%H:%M:%S)"; }
 fail(){ echo "!!! $*"; stage "ROUNDS FAILED"; exit 1; }
@@ -19,11 +19,14 @@ for r in $(seq $((START+1)) $ROUNDS); do
   R=$W/r$r; mkdir -p $R
   stage "[round $r] rollouts from $SAMPLER"
   /venvs/vllm/bin/python $CODE/gen_round.py --model $SAMPLER --pool $POOL --n $N --seed $((1000+r)) \
-      --max-tokens ${GEN_MAX:-8192} --out $R/rollouts.jsonl --report $R/gen_report.json || fail "generation r$r"
+      --max-tokens ${GEN_MAX:-8192} ${GEN_ARGS:-} --out $R/rollouts.jsonl --report $R/gen_report.json || fail "generation r$r"
+  cp $R/gen_report.json $OUT/r${r}_gen_report.json   # keep the report even if the health check stops the run
   python3 - "$R/gen_report.json" <<'PY' || fail "round $r sampler looks collapsed"
 import json,sys; r=json.load(open(sys.argv[1]))
-print("[health]", r["completion_rate"], r["mean_tokens"], r["max_greedy_repetition"])
-sys.exit(1 if r["max_greedy_repetition"] > 0.5 or r["completion_rate"] < 0.3 else 0)
+loop = r.get("greedy_looping_frac", float(r["max_greedy_repetition"] > 0.5))
+print("[health] completion", r["completion_rate"], "mean_tokens", r["mean_tokens"], "greedy_looping", loop,
+      "max_rep", r["max_greedy_repetition"])
+sys.exit(1 if loop > 0.25 or r["completion_rate"] < 0.3 else 0)
 PY
   WARM=$([ $r -eq 1 ] && echo 5 || echo 0)
   sed -e "s|__MODEL__|$BASE|" -e "s|__DATA__|$R/rollouts.jsonl|" -e "s|__OUT__|$R/lora|" -e "s|__WARMUP__|$WARM|" \

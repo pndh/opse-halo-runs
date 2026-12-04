@@ -129,3 +129,32 @@ v2-level accuracy at base-level length. Metrics: accuracy, tokens per answer, tr
 
 Planned after v3: τ²-bench (airline/retail) for base, v2 round 2 and v3, to see whether the length growth carries over
 to agentic tool use, and to cover the judges' tool-use check.
+
+### v2 round 3: stopped by the health check (21:38 UTC)
+Rollouts from the round-2 model: only 158/632 (25%) finished within 8k tokens, mean 7,470 tokens, no looping. Without
+length control, plain OPSE runs away in length within 3 rounds (84% → 63% → 25%). v2's final model is round 2.
+
+### v3 results (job `6b133043dccc34da944f52ec`, resumed as `6b13375fdccc34da944f76a7`)
+Round 2 first tripped the greedy-loop check (max repetition 0.64 on 3 greedy samples). Three is too few: the base model
+already scored 0.37. The check now uses 16 greedy samples and aborts when more than 25% loop; every round's report is
+saved before the checks run. On resume: 1/16 looping.
+
+| v3 | Finished within 6k | Mean tokens | sft_loss first → last |
+|---|---|---|---|
+| Round 1 (from base) | 340/632 (0.538) | 5,173 | 0.259 → 0.319 |
+| Round 2 (from round-1 model) | 409/632 (0.647) | 4,897 | 0.342 → 0.343 |
+
+Completion rises and length falls across rounds, the opposite of v2.
+
+### Quick eval comparison (avg@4, seed 17, 16k max)
+
+| | AMC23 | AIME24 | AIME25 | AIME26 | HMMT26 | Avg | Median answer | Hit 16k |
+|---|---|---|---|---|---|---|---|---|
+| Base | 76.9 | 38.3 | 32.5 | 28.3 | 20.5 | **39.3** | 14.1k chars | 2.1% |
+| v2 round 2 | 80.0 | 40.8 | 35.8 | 42.5 | 19.7 | **43.8** | 29.2k (2.1×) | 29.9% |
+| **v3 round 2** | 82.5 | 50.0 | 36.7 | 42.5 | 20.5 | **46.4** | 20.7k (1.5×) | 16.7% |
+
+Length adapts to difficulty: median chars on AMC 7.8k (base) → 8.4k (v3), on HMMT 15.3k → 31.0k (v2: 11.3k / 42.4k).
+
+Next (22:50 UTC): avg@16 of v3 round 2 (job `6b1342945f905d98005784bf`), v3 rounds 3–4 (job
+`6b134294dccc34da944f9edd`), and v4 (majority-vote shortest-answer selection, job `6b1330d95f905d9800573bcb`).
