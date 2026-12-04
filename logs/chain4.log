@@ -1,0 +1,800 @@
+=== [w] waiting for chain3 QUICK DONE 02:05:42
+=== [5] FULL eval, 1 seed 06:37:42
+=== eval r1 math (k=16 seeds=17) 06:37:42
+W1204 06:37:43.704000 14033 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 06:37:43.706000 14033 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 06:37:43.706000 14033 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=14033) INFO 12-04 06:37:51 [startup.py:96] non-default args: {'tokenizer_mode': 'hf', 'load_format': 'safetensors', 'config_format': 'hf', 'max_model_len': 18432, 'gpu_memory_utilization': 0.88, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 0}, 'model': '/dev/shm/merged_r1'}
+(MainProcess pid=14033) INFO 12-04 06:37:51 [model.py:761] Resolved architecture: Mistral3ForConditionalGeneration
+(MainProcess pid=14033) INFO 12-04 06:37:51 [model.py:2214] Using max model len 18432
+(MainProcess pid=14033) INFO 12-04 06:37:52 [model.py:984] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=14033) INFO 12-04 06:37:52 [model.py:1041] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=14033) INFO 12-04 06:37:52 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=14033) INFO 12-04 06:37:52 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=14033) INFO 12-04 06:37:53 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+(EngineCore pid=14235) INFO 12-04 06:37:53 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/dev/shm/merged_r1', speculative_config=None, tokenizer='/dev/shm/merged_r1', skip_tokenizer_init=False, tokenizer_mode=hf, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=18432, download_dir=None, load_format=safetensors, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/dev/shm/merged_r1, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=14235) INFO 12-04 06:37:55 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_3a8ddf607e37425d8e3f0f7ff32d4105 backend=nccl
+(EngineCore pid=14235) INFO 12-04 06:37:55 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=14235) INFO 12-04 06:37:55 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=14235) INFO 12-04 06:37:56 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=14235) INFO 12-04 06:37:56 [cuda.py:608] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=14235) INFO 12-04 06:37:56 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=14235) INFO 12-04 06:37:57 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=14235) INFO 12-04 06:37:57 [flash_attn.py:1131] Using FlashAttention version 2
+[rank0]:[W1204 06:37:57.195110942 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+[rank0]:[W1204 06:37:57.195341259 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757] EngineCore failed to start.
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757] Traceback (most recent call last):
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     super().__init__(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self._init_executor()
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.driver_worker.load_model()
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.model = model or model_loader.load_model(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     model = self.create_model(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]             ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     model = initialize_model(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]             ^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.language_model = init_vllm_registered_model(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return initialize_model(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.model = self._init_model(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                  ^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return MistralModel(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.start_layer, self.end_layer, self.layers = make_layers(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                                                     ^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     + get_offloader().wrap_modules(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return list(modules_generator)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     super().__init__(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.mlp = LlamaMLP(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                ^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.down_proj = RowParallelLinear(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]                      ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     self.quant_method.create_weights(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     data=torch.empty(
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]          ^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14235) ERROR 12-04 06:37:57 [core.py:1757] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+Process EngineCore:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1761, in run_engine_core
+    raise e
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+    self._init_executor()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+    self.driver_worker.load_model()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+    self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+    self.model = model or model_loader.load_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+    model = self.create_model(
+            ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+    model = initialize_model(
+            ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+    self.language_model = init_vllm_registered_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+    return initialize_model(vllm_config=vllm_config, prefix=prefix)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+    self.model = self._init_model(
+                 ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+    return MistralModel(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+    self.start_layer, self.end_layer, self.layers = make_layers(
+                                                    ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+    + get_offloader().wrap_modules(
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+    return list(modules_generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+    layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+    lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+    self.mlp = LlamaMLP(
+               ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+    self.down_proj = RowParallelLinear(
+                     ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+    self.quant_method.create_weights(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+    data=torch.empty(
+         ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+(MainProcess pid=14033) INFO 12-04 06:37:58 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/root/opse/eval_math.py", line 89, in <module>
+    main()
+  File "/root/opse/eval_math.py", line 63, in main
+    llm = LLM(**kw)
+          ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 352, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+           ^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 142, in make_client
+    return SyncMPClient(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 996, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 729, in __init__
+    with launch_core_engines(
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1477, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+Traceback (most recent call last):
+  File "/root/opse/score_math.py", line 48, in <module>
+    res = score(p)
+          ^^^^^^^^
+  File "/root/opse/score_math.py", line 26, in score
+    for line in open(path):
+                ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'evals/r1/math_dump.jsonl'
+=== eval r1 lcb 06:38:00
+W1204 06:38:02.007000 14418 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 06:38:02.009000 14418 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 06:38:02.009000 14418 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=14418) INFO 12-04 06:38:10 [startup.py:96] non-default args: {'tokenizer_mode': 'hf', 'load_format': 'safetensors', 'config_format': 'hf', 'max_model_len': 12288, 'gpu_memory_utilization': 0.88, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 0}, 'model': '/dev/shm/merged_r1'}
+(MainProcess pid=14418) INFO 12-04 06:38:10 [model.py:761] Resolved architecture: Mistral3ForConditionalGeneration
+(MainProcess pid=14418) INFO 12-04 06:38:10 [model.py:2214] Using max model len 12288
+(MainProcess pid=14418) INFO 12-04 06:38:11 [model.py:984] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=14418) INFO 12-04 06:38:11 [model.py:1041] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=14418) INFO 12-04 06:38:11 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=14418) INFO 12-04 06:38:11 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=14418) INFO 12-04 06:38:12 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+(EngineCore pid=14619) INFO 12-04 06:38:12 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/dev/shm/merged_r1', speculative_config=None, tokenizer='/dev/shm/merged_r1', skip_tokenizer_init=False, tokenizer_mode=hf, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=12288, download_dir=None, load_format=safetensors, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/dev/shm/merged_r1, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=14619) INFO 12-04 06:38:14 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_d2eb0f5bac87417abd16a45d3a58b068 backend=nccl
+(EngineCore pid=14619) INFO 12-04 06:38:14 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=14619) INFO 12-04 06:38:14 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=14619) INFO 12-04 06:38:15 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=14619) INFO 12-04 06:38:15 [cuda.py:608] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=14619) INFO 12-04 06:38:15 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=14619) INFO 12-04 06:38:16 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=14619) INFO 12-04 06:38:16 [flash_attn.py:1131] Using FlashAttention version 2
+[rank0]:[W1204 06:38:16.472625571 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+[rank0]:[W1204 06:38:16.472835689 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757] EngineCore failed to start.
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757] Traceback (most recent call last):
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     super().__init__(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self._init_executor()
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.driver_worker.load_model()
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.model = model or model_loader.load_model(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     model = self.create_model(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]             ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     model = initialize_model(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]             ^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.language_model = init_vllm_registered_model(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return initialize_model(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.model = self._init_model(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                  ^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return MistralModel(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.start_layer, self.end_layer, self.layers = make_layers(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                                                     ^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     + get_offloader().wrap_modules(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return list(modules_generator)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     super().__init__(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.mlp = LlamaMLP(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                ^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.down_proj = RowParallelLinear(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]                      ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     self.quant_method.create_weights(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     data=torch.empty(
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]          ^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=14619) ERROR 12-04 06:38:17 [core.py:1757] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+Process EngineCore:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1761, in run_engine_core
+    raise e
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+    self._init_executor()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+    self.driver_worker.load_model()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+    self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+    self.model = model or model_loader.load_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+    model = self.create_model(
+            ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+    model = initialize_model(
+            ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+    self.language_model = init_vllm_registered_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+    return initialize_model(vllm_config=vllm_config, prefix=prefix)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+    self.model = self._init_model(
+                 ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+    return MistralModel(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+    self.start_layer, self.end_layer, self.layers = make_layers(
+                                                    ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+    + get_offloader().wrap_modules(
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+    return list(modules_generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+    layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+    lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+    self.mlp = LlamaMLP(
+               ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+    self.down_proj = RowParallelLinear(
+                     ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+    self.quant_method.create_weights(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+    data=torch.empty(
+         ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+(MainProcess pid=14418) INFO 12-04 06:38:17 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/root/opse/eval_lcb.py", line 70, in <module>
+    main()
+  File "/root/opse/eval_lcb.py", line 56, in main
+    llm = LLM(**kw)
+          ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 352, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+           ^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 142, in make_client
+    return SyncMPClient(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 996, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 729, in __init__
+    with launch_core_engines(
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1477, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+Traceback (most recent call last):
+  File "/root/opse/score_lcb.py", line 168, in <module>
+    main()
+  File "/root/opse/score_lcb.py", line 134, in main
+    dumps = {p: [json.loads(l) for l in open(p)] for p in args.dumps}
+                                        ^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'evals/r1/lcb_dump.jsonl'
+=== eval base lcb 06:38:19
+W1204 06:38:21.099000 14802 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 06:38:21.101000 14802 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 06:38:21.101000 14802 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=14802) INFO 12-04 06:38:29 [startup.py:96] non-default args: {'tokenizer_mode': 'hf', 'load_format': 'safetensors', 'config_format': 'hf', 'max_model_len': 12288, 'gpu_memory_utilization': 0.88, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 0}, 'model': '/root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/'}
+(MainProcess pid=14802) INFO 12-04 06:38:29 [model.py:761] Resolved architecture: Mistral3ForConditionalGeneration
+(MainProcess pid=14802) INFO 12-04 06:38:29 [model.py:2214] Using max model len 12288
+[transformers] The tokenizer you are loading from '/root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+(MainProcess pid=14802) INFO 12-04 06:38:29 [model.py:984] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=14802) INFO 12-04 06:38:29 [model.py:1041] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=14802) INFO 12-04 06:38:29 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=14802) INFO 12-04 06:38:29 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=14802) INFO 12-04 06:38:31 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+(EngineCore pid=15003) INFO 12-04 06:38:31 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/', speculative_config=None, tokenizer='/root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/', skip_tokenizer_init=False, tokenizer_mode=hf, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=12288, download_dir=None, load_format=safetensors, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256], 'max_decode_cudagraph_capture_requests': 256, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=15003) INFO 12-04 06:38:33 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_51dc0166f4744b60961a83f73c59d380 backend=nccl
+(EngineCore pid=15003) INFO 12-04 06:38:33 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=15003) INFO 12-04 06:38:33 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=15003) INFO 12-04 06:38:34 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=15003) INFO 12-04 06:38:34 [cuda.py:608] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=15003) INFO 12-04 06:38:34 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=15003) INFO 12-04 06:38:35 [cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=15003) INFO 12-04 06:38:35 [flash_attn.py:1131] Using FlashAttention version 2
+[rank0]:[W1204 06:38:35.427473797 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+[rank0]:[W1204 06:38:35.427831054 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 117440512 bytes (free: 117833728, total: 85094825984).
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757] EngineCore failed to start.
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757] Traceback (most recent call last):
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     super().__init__(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self._init_executor()
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.driver_worker.load_model()
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.model = model or model_loader.load_model(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     model = self.create_model(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]             ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     model = initialize_model(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]             ^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.language_model = init_vllm_registered_model(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return initialize_model(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     model = model_class(vllm_config=vllm_config, prefix=prefix)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.model = self._init_model(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                  ^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return MistralModel(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     old_init(self, *args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.start_layer, self.end_layer, self.layers = make_layers(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                                                     ^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     + get_offloader().wrap_modules(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return list(modules_generator)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     super().__init__(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.mlp = LlamaMLP(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                ^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.down_proj = RowParallelLinear(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]                      ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     self.quant_method.create_weights(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     data=torch.empty(
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]          ^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]   File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]     return func(*args, **kwargs)
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=15003) ERROR 12-04 06:38:36 [core.py:1757] torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+Process EngineCore:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1761, in run_engine_core
+    raise e
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1728, in run_engine_core
+    engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1399, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 164, in __init__
+    self.model_executor = executor_class(vllm_config)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 121, in __init__
+    self._init_executor()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/executor/uniproc_executor.py", line 74, in _init_executor
+    self.driver_worker.load_model()
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 603, in load_model
+    self.model_runner.load_model(load_dummy_weights=load_dummy_weights)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/worker/gpu/model_runner.py", line 416, in load_model
+    self.model = model or model_loader.load_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 89, in load_model
+    model = self.create_model(
+            ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 54, in create_model
+    model = initialize_model(
+            ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral3.py", line 523, in __init__
+    self.language_model = init_vllm_registered_model(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 710, in init_vllm_registered_model
+    return initialize_model(vllm_config=vllm_config, prefix=prefix)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/model_loader/utils.py", line 101, in initialize_model
+    model = model_class(vllm_config=vllm_config, prefix=prefix)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 273, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 496, in __init__
+    self.model = self._init_model(
+                 ^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 281, in _init_model
+    return MistralModel(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 215, in __init__
+    super().__init__(vllm_config=vllm_config, prefix=prefix, layer_type=layer_type)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 403, in __init__
+    old_init(self, *args, **kwargs)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 389, in __init__
+    self.start_layer, self.end_layer, self.layers = make_layers(
+                                                    ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 977, in make_layers
+    + get_offloader().wrap_modules(
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/offloader/base.py", line 120, in wrap_modules
+    return list(modules_generator)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/utils.py", line 978, in <genexpr>
+    layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 391, in <lambda>
+    lambda prefix: layer_type(vllm_config=vllm_config, prefix=prefix),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/mistral.py", line 151, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 300, in __init__
+    self.mlp = LlamaMLP(
+               ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 103, in __init__
+    self.down_proj = RowParallelLinear(
+                     ^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 1774, in __init__
+    self.quant_method.create_weights(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/model_executor/layers/linear.py", line 195, in create_weights
+    data=torch.empty(
+         ^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/torch/utils/_device.py", line 122, in __torch_function__
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 112.38 MiB is free. Process 13794 has 69.04 GiB memory in use. Including non-PyTorch memory, this process has 10.08 GiB memory in use. Of the allocated memory 9.56 GiB is allocated by PyTorch, and 13.39 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+(MainProcess pid=14802) INFO 12-04 06:38:36 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+Traceback (most recent call last):
+  File "/root/opse/eval_lcb.py", line 70, in <module>
+    main()
+  File "/root/opse/eval_lcb.py", line 56, in main
+    llm = LLM(**kw)
+          ^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 352, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 191, in from_engine_args
+    return cls(
+           ^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 116, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 142, in make_client
+    return SyncMPClient(
+           ^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 996, in __init__
+    super().__init__(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 729, in __init__
+    with launch_core_engines(
+  File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1393, in launch_core_engines
+    wait_for_engine_startup(
+  File "/root/venvs/vllm/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1477, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+Traceback (most recent call last):
+  File "/root/opse/score_lcb.py", line 168, in <module>
+    main()
+  File "/root/opse/score_lcb.py", line 134, in main
+    dumps = {p: [json.loads(l) for l in open(p)] for p in args.dumps}
+                                        ^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'evals/base/lcb_dump.jsonl'
+=== CHAIN DONE 06:38:38

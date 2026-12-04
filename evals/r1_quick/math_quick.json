@@ -1,0 +1,15 @@
+{
+  "model": "/dev/shm/merged_r1",
+  "lora": null,
+  "k": 4,
+  "by_seed": {
+    "17": {
+      "amc23": 0.0,
+      "aime24": 0.0,
+      "aime25": 0.0,
+      "aime26": 0.0,
+      "hmmt26": 0.0,
+      "avg": 0.0
+    }
+  }
+}

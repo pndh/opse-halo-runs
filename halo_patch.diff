@@ -1,0 +1,40 @@
+diff --git a/halo/configs/distillation.py b/halo/configs/distillation.py
+index 1e412030..9d56074a 100644
+--- a/halo/configs/distillation.py
++++ b/halo/configs/distillation.py
+@@ -77,6 +77,13 @@ class SDPGArguments(ValidatedConfig):
+     sdpg_temperature: float = field(
+         default=1.0, metadata={"help": "Softmax temperature for the OPD loss (finite, > 0)."}
+     )
++    sdpg_sft_coef: float = field(
++        default=1.0,
++        metadata={
++            "help": "Weight of the hard-label SFT term in self-distillation (L = coef*L_sft + beta*L_OPD + ...). "
++            "0 trains on the OPD term alone, as On-Policy Self-Evolution (OPSE) does over unfiltered student rollouts."
++        },
++    )
+     sdpg_beta_base: float = field(
+         default=1.0, metadata={"help": "Base distillation coefficient beta_base (finite, >= 0; 0 drops the OPD term)."}
+     )
+@@ -111,7 +118,7 @@ class SDPGArguments(ValidatedConfig):
+         if self.sdpg_loss != "jensen_shannon":
+             reject_non_default_args(f"The OPD term under sdpg_loss={self.sdpg_loss}", self, "sdpg_jsd_beta")
+         # A NaN coefficient NaNs every loss; a negative one trains the student away from the teacher.
+-        require_finite(type(self).__name__, ge=0, sdpg_beta_base=self.sdpg_beta_base)
++        require_finite(type(self).__name__, ge=0, sdpg_beta_base=self.sdpg_beta_base, sdpg_sft_coef=self.sdpg_sft_coef)
+         # The schedule reads a negative length as off, so one is a typo the run would not report.
+         require_int(
+             type(self).__name__,
+diff --git a/halo/trainers/distillation/self_distillation.py b/halo/trainers/distillation/self_distillation.py
+index fff36d66..05d0cdbd 100644
+--- a/halo/trainers/distillation/self_distillation.py
++++ b/halo/trainers/distillation/self_distillation.py
+@@ -233,7 +233,7 @@ class DistributedSelfDistillationTrainer(
+                 model, model_inputs, labels, teacher, real, confidence_weights, reuse
+             )
+ 
+-        loss = sft_loss
++        loss = self.sdpg.sdpg_sft_coef * sft_loss
+         metrics = {"sft_loss": sft_loss.detach()}
+         if opd_loss is not None:
+             beta = self._opd_beta()

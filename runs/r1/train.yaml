@@ -1,0 +1,56 @@
+# OPSE (arXiv:2612.00577) distillation stage on Halo: Ministral 3 8B, LoRA, one GH200.
+# Student: problem only. Teacher: same frozen weights (adapter off is NOT used; Halo's teacher = current weights in
+# eval/no-grad) + the model's own hint framed as a reference solution, as in the paper's teacher prompt.
+# Loss: pure distillation over ALL completed student rollouts (sdpg_sft_coef: 0 -> no SFT term, like the paper).
+# Launch: torchrun --nproc_per_node=1 scripts/training/distillation/self_distill.py <this config>
+
+model_name_or_path: /root/hf/hub/models--mistralai--Ministral-3-8B-Instruct-2512-BF16/snapshots/fb3313d27dd71163eb24636a1845883489b542f2/
+use_liger_kernel: false
+attn_implementation: sdpa            # no FA3 build on aarch64
+
+dataset: /root/opse/runs/r1/round1.jsonl        # jsonl from opse_gen.py
+conversation_field: messages
+test_size: 0.02
+
+# --- OPSE teacher context (paper App. A.5, appended to the student's prompt) ---
+privileged_solution_field: hint
+sdpg_answer_field: answer
+sdpg_hint_template: "\n\nHere is a reference solution to this problem:\n=== Reference Solution Begin ===\n{solution}\n=== Reference Solution End ===\nAfter reading the reference solution above, make sure you understand the reasoning behind each step."
+sdpg_loss: forward_kl                 # paper: teacher-weighted (forward) KL; Halo has no top-100 + clip variant
+sdpg_sft_coef: 0.0                    # added in our Halo patch: no SFT term
+sdpg_beta_base: 1.0
+sdpg_beta_warmup_steps: 0
+sdpg_beta_decay_steps: 0
+opd_exclude_eos: false
+use_chunked_distillation_loss: true
+
+train_on_completions_only: true
+assistant_message_template: "[/INST]"
+
+# --- LoRA on the language model only (paper uses full FT at lr 1e-6) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+learning_rate: 1.0e-05
+lr_scheduler_type: constant_with_warmup
+warmup_steps: 5
+max_grad_norm: 0.1
+num_train_epochs: 1
+max_length: 12288
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+
+output_dir: /root/opse/runs/r1/lora
+save_strategy: steps
+save_steps: 100000                    # never mid-run; the Trainer still saves at the final step
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2
