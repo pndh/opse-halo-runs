@@ -1,0 +1,228 @@
+diff --git a/halo/configs/distillation.py b/halo/configs/distillation.py
+index 1e41203..14ac3fa 100644
+--- a/halo/configs/distillation.py
++++ b/halo/configs/distillation.py
+@@ -77,6 +77,29 @@ class SDPGArguments(ValidatedConfig):
+     sdpg_temperature: float = field(
+         default=1.0, metadata={"help": "Softmax temperature for the OPD loss (finite, > 0)."}
+     )
++    sdpg_sft_coef: float = field(
++        default=1.0,
++        metadata={"help": "Weight of the hard-label SFT term (L = coef*L_sft + beta*L_OPD + ...). 0 = pure distillation (OPSE)."},
++    )
++    sdpg_frozen_teacher: bool = field(
++        default=False,
++        metadata={"help": "Run the privileged teacher pass with every PEFT adapter disabled, so the teacher is the frozen "
++                  "initial model (OPSE teacher_mode: frozen) instead of the live policy. Needs use_peft."},
++    )
++    sdpg_topk: int | None = field(
++        default=None,
++        metadata={"help": "Score the OPD divergence on the teacher's top-k tokens plus one tail bin (OPSE: 100)."},
++    )
++    sdpg_vocab_clip: float | None = field(
++        default=None,
++        metadata={"help": "Clamp each (token, bin) divergence term from above before the sum (OPSE jsd_token_clip: 0.05). "
++                  "Needs sdpg_topk."},
++    )
++    sdpg_collapse_ratio: float = field(
++        default=0.0,
++        metadata={"help": "Abort when the EMA of sft_loss (the student's NLL on its own rollouts) exceeds this multiple "
++                  "of its starting value (0 = off). A collapse alarm: run 1 went 0.25 -> 2.4 while the OPD loss fell."},
++    )
+     sdpg_beta_base: float = field(
+         default=1.0, metadata={"help": "Base distillation coefficient beta_base (finite, >= 0; 0 drops the OPD term)."}
+     )
+@@ -111,7 +134,14 @@ class SDPGArguments(ValidatedConfig):
+         if self.sdpg_loss != "jensen_shannon":
+             reject_non_default_args(f"The OPD term under sdpg_loss={self.sdpg_loss}", self, "sdpg_jsd_beta")
+         # A NaN coefficient NaNs every loss; a negative one trains the student away from the teacher.
+-        require_finite(type(self).__name__, ge=0, sdpg_beta_base=self.sdpg_beta_base)
++        require_finite(type(self).__name__, ge=0, sdpg_beta_base=self.sdpg_beta_base, sdpg_sft_coef=self.sdpg_sft_coef,
++                       sdpg_collapse_ratio=self.sdpg_collapse_ratio)
++        if self.sdpg_topk is not None and (not isinstance(self.sdpg_topk, int) or self.sdpg_topk < 1):
++            raise ValueError(f"sdpg_topk must be a positive int or None, got {self.sdpg_topk!r}")
++        if self.sdpg_vocab_clip is not None:
++            require_finite(type(self).__name__, gt=0, sdpg_vocab_clip=self.sdpg_vocab_clip)
++            if self.sdpg_topk is None:
++                raise ValueError("sdpg_vocab_clip clamps the top-k + tail bins, so it needs sdpg_topk")
+         # The schedule reads a negative length as off, so one is a typo the run would not report.
+         require_int(
+             type(self).__name__,
+diff --git a/halo/model_loading/parallel/peft_setup.py b/halo/model_loading/parallel/peft_setup.py
+index 19bda12..bd7168f 100644
+--- a/halo/model_loading/parallel/peft_setup.py
++++ b/halo/model_loading/parallel/peft_setup.py
+@@ -2,6 +2,8 @@
+ 
+ from __future__ import annotations
+ 
++import os
++
+ import contextlib
+ import copy
+ import warnings
+@@ -494,6 +496,16 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
+         model = prepare_model_for_kbit_training(model, **prepare_kwargs)
+ 
+     model = get_peft_model(model, peft_config)
++    init_adapter = os.environ.get("HALO_INIT_ADAPTER")
++    if init_adapter:  # OPSE rounds: continue the previous round's adapter on the unchanged base
++        from peft import set_peft_model_state_dict
++        from safetensors.torch import load_file
++
++        result = set_peft_model_state_dict(model, load_file(os.path.join(init_adapter, "adapter_model.safetensors")))
++        missing = [k for k in result.missing_keys if "lora_" in k]
++        if missing or result.unexpected_keys:
++            raise RuntimeError(f"HALO_INIT_ADAPTER {init_adapter}: missing {missing[:3]}, unexpected {result.unexpected_keys[:3]}")
++        print(f"[opse] loaded adapter weights from {init_adapter}", flush=True)
+ 
+     casted = bool(getattr(args, "bf16", False) and getattr(model, "is_loaded_in_4bit", False))
+     if casted:
+diff --git a/halo/trainers/distillation/divergences.py b/halo/trainers/distillation/divergences.py
+index eaf280c..a24cea2 100644
+--- a/halo/trainers/distillation/divergences.py
++++ b/halo/trainers/distillation/divergences.py
+@@ -177,11 +177,17 @@ def teacher_topk_loss(
+     *,
+     loss_fn: Callable[..., torch.Tensor],
+     topk: int,
++    vocab_clip: float | None = None,
+ ) -> torch.Tensor:
+     """``loss_fn`` on :func:`teacher_topk_log_probs`, scored at ``T = 1`` since the softening already ran over the
+     full vocabulary, so the ``T**2`` rescale is applied here instead."""
+     student_logprobs, teacher_logprobs = teacher_topk_log_probs(student_logits, teacher_logits, topk, temperature)
+-    return temperature_rescaled(loss_fn(student_logprobs, teacher_logprobs, 1.0), temperature)
++    loss = loss_fn(student_logprobs, teacher_logprobs, 1.0)
++    if vocab_clip is not None:
++        if loss.dim() != student_logprobs.dim():
++            raise ValueError("vocab_clip needs a divergence that returns per-(token, bin) terms")
++        loss = loss.clamp(max=vocab_clip)  # per element, before the bin sum (OPSE/E2-OPSD clipped_kl)
++    return temperature_rescaled(loss, temperature)
+ 
+ 
+ # Pinned by a test against each arm's config Literal (SelfDistillationLoss, TeacherDistillationConfig.distill_loss):
+@@ -206,7 +212,7 @@ def _declared_parameters(loss_fn: Callable) -> frozenset[str]:
+ 
+ 
+ def require_divergence(
+-    name: str, *, jsd_beta: float | None = None, topk: int | None = None
++    name: str, *, jsd_beta: float | None = None, topk: int | None = None, vocab_clip: float | None = None
+ ) -> Callable[..., torch.Tensor]:
+     """The ``name`` divergence with its ``jsd_beta`` bound, scored on the teacher's top-``topk`` + tail bins
+     (:func:`teacher_topk_loss`) when ``topk`` is set. A divergence that takes a β raises without one, so it never
+@@ -219,8 +225,10 @@ def require_divergence(
+             raise ValueError(f"distillation divergence {name!r} takes a jsd_beta, and none was given.")
+         loss_fn = functools.partial(loss_fn, jsd_beta=jsd_beta)
+     if topk is None:
++        if vocab_clip is not None:
++            raise ValueError("vocab_clip needs topk")
+         return loss_fn
+-    return functools.partial(teacher_topk_loss, loss_fn=loss_fn, topk=topk)
++    return functools.partial(teacher_topk_loss, loss_fn=loss_fn, topk=topk, vocab_clip=vocab_clip)
+ 
+ 
+ def uses_hard_labels(loss_fn: Callable) -> bool:
+diff --git a/halo/trainers/distillation/opd_term.py b/halo/trainers/distillation/opd_term.py
+index 5c41f77..36827f2 100644
+--- a/halo/trainers/distillation/opd_term.py
++++ b/halo/trainers/distillation/opd_term.py
+@@ -28,14 +28,26 @@ def beta_warmup_decay(
+ 
+ 
+ @contextmanager
+-def privileged_teacher_pass(model: torch.nn.Module) -> Iterator[None]:
+-    """eval() as well as no_grad: train-mode dropout would perturb the teacher target."""
++def privileged_teacher_pass(model: torch.nn.Module, frozen: bool = False) -> Iterator[None]:
++    """eval() as well as no_grad: train-mode dropout would perturb the teacher target. ``frozen`` also disables every
++    PEFT adapter for the pass, so the teacher is the frozen initial model rather than the live policy."""
+     was_training = model.training
+     model.eval()
++    tuners = []
++    if frozen:
++        from peft.tuners.tuners_utils import BaseTunerLayer
++
++        tuners = [m for m in model.modules() if isinstance(m, BaseTunerLayer) and not m.disable_adapters]
++        if not tuners:
++            raise RuntimeError("sdpg_frozen_teacher needs PEFT adapters on the model, and none are enabled")
++        for m in tuners:
++            m.enable_adapters(False)
+     try:
+         with torch.no_grad():
+             yield
+     finally:
++        for m in tuners:
++            m.enable_adapters(True)
+         if was_training:
+             model.train()
+ 
+@@ -46,7 +58,12 @@ class OPDTermMixin:
+ 
+     def _adopt_sdpg_arguments(self, kwargs: dict, *, exclude: frozenset[str] = frozenset()) -> None:
+         self.sdpg = SDPGArguments.pop_from(kwargs, exclude=exclude)
+-        self.sdpg_loss_fn = require_divergence(self.sdpg.sdpg_loss, jsd_beta=self.sdpg.sdpg_jsd_beta)
++        self.sdpg_loss_fn = require_divergence(
++            self.sdpg.sdpg_loss,
++            jsd_beta=self.sdpg.sdpg_jsd_beta,
++            topk=self.sdpg.sdpg_topk,
++            vocab_clip=self.sdpg.sdpg_vocab_clip,
++        )
+ 
+     def _opd_beta(self) -> float:
+         return beta_warmup_decay(
+diff --git a/halo/trainers/distillation/self_distillation.py b/halo/trainers/distillation/self_distillation.py
+index fff36d6..5051a1e 100644
+--- a/halo/trainers/distillation/self_distillation.py
++++ b/halo/trainers/distillation/self_distillation.py
+@@ -233,8 +233,10 @@ class DistributedSelfDistillationTrainer(
+                 model, model_inputs, labels, teacher, real, confidence_weights, reuse
+             )
+ 
+-        loss = sft_loss
++        loss = self.sdpg.sdpg_sft_coef * sft_loss
+         metrics = {"sft_loss": sft_loss.detach()}
++        if self.model.training and self.sdpg.sdpg_collapse_ratio > 0:
++            self._collapse_alarm(float(sft_loss.detach()))
+         if opd_loss is not None:
+             beta = self._opd_beta()
+             loss = loss + beta * opd_loss
+@@ -249,6 +251,22 @@ class DistributedSelfDistillationTrainer(
+             return loss, student_outputs
+         return loss
+ 
++    def _collapse_alarm(self, nll: float) -> None:
++        """Baseline = mean of the first 32 micro-batches' sft_loss; then an EMA (0.98). Raise once the EMA exceeds
++        sdpg_collapse_ratio x baseline: the student no longer assigns its own rollouts their original likelihood."""
++        st = self.__dict__.setdefault("_collapse_state", {"seen": [], "ema": None, "base": None})
++        if st["base"] is None:
++            st["seen"].append(nll)
++            if len(st["seen"]) >= 32:
++                st["base"] = st["ema"] = sum(st["seen"]) / len(st["seen"])
++            return
++        st["ema"] = 0.98 * st["ema"] + 0.02 * nll
++        if st["ema"] > self.sdpg.sdpg_collapse_ratio * st["base"]:
++            raise RuntimeError(
++                f"COLLAPSE ALARM at step {self.state.global_step}: sft_loss EMA {st['ema']:.3f} > "
++                f"{self.sdpg.sdpg_collapse_ratio} x baseline {st['base']:.3f}"
++            )
++
+     def _full_logits_losses(self, model, model_inputs, labels, teacher, real, confidence_weights, reuse):
+         """``(student outputs, sft, opd or None, reference or None)`` from every model's full logits."""
+         self._vision_record, self._vision_replay = reuse, False
+@@ -262,7 +280,7 @@ class DistributedSelfDistillationTrainer(
+         # The teacher forward is a collective: config-gated, never batch-gated, so every rank enters it.
+         if self.sdpg.sdpg_beta_base != 0.0:
+             self._vision_replay = reuse
+-            with privileged_teacher_pass(model):
++            with privileged_teacher_pass(model, frozen=self.sdpg.sdpg_frozen_teacher):
+                 teacher_logits = split_rows_head(model(**_teacher_inputs(model_inputs, teacher)).logits, real)
+             self._vision_replay = False
+             self._vision_cache = None
+@@ -376,7 +394,7 @@ class DistributedSelfDistillationTrainer(
+         if teacher_inputs is not None:
+             self._vision_replay = reuse
+             # Eval mode turns the adapters' dropout off for the teacher's head inputs too.
+-            with privileged_teacher_pass(model):
++            with privileged_teacher_pass(model, frozen=self.sdpg.sdpg_frozen_teacher):
+                 teacher_hidden = self._backbone_last_hidden_state(backbone, **teacher_inputs)
+                 teacher_rows = head.head_inputs_at(teacher_hidden, teacher_positions)
+             self._vision_replay = False
