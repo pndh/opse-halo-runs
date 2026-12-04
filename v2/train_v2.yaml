@@ -1,0 +1,60 @@
+# OPSE v2 distillation round on Halo (patched, see halo_opse_v2.diff): Ministral 3 8B, LoRA, one GPU.
+# Differences from run 1 (collapsed), each matching the paper's released config (GasolSun36/OPSE):
+#   teacher  : frozen initial model (adapters off in the teacher pass)       run 1: live policy
+#   loss     : forward KL on teacher top-100 + tail, terms clipped at 0.05    run 1: full-vocab, unclipped
+#   rollouts : fresh from the current student every round (gen_round.py)    run 1: one fixed base-model set
+#   lr       : 5e-6 (LoRA; paper 1e-6 full FT)                               run 1: 1e-5
+# Plus a collapse alarm (abort if the student's NLL on its own rollouts doubles).
+model_name_or_path: __MODEL__
+use_liger_kernel: false
+attn_implementation: sdpa
+
+dataset: __DATA__
+conversation_field: messages
+test_size: 0.02
+
+privileged_solution_field: hint
+sdpg_answer_field: answer
+sdpg_hint_template: "\n\nHere is a reference solution to this problem:\n=== Reference Solution Begin ===\n{solution}\n=== Reference Solution End ===\nAfter reading the reference solution above, make sure you understand the reasoning behind each step."
+sdpg_loss: forward_kl
+sdpg_topk: 100
+sdpg_vocab_clip: 0.05
+sdpg_frozen_teacher: true
+sdpg_sft_coef: 0.0
+sdpg_collapse_ratio: 2.0
+sdpg_beta_base: 1.0
+opd_exclude_eos: false
+use_chunked_distillation_loss: true
+
+train_on_completions_only: true
+assistant_message_template: "[/INST]"
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: __GA__
+learning_rate: 5.0e-06
+lr_scheduler_type: constant_with_warmup
+warmup_steps: __WARMUP__
+max_grad_norm: 0.1
+num_train_epochs: 1
+max_steps: __MAXSTEPS__
+max_length: 12288
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+bf16: true
+seed: __SEED__
+
+output_dir: __OUT__
+save_strategy: steps
+save_steps: 100000
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2

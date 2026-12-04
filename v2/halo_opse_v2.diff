@@ -1,5 +1,5 @@
 diff --git a/halo/configs/distillation.py b/halo/configs/distillation.py
-index 1e41203..14ac3fa 100644
+index 1e412030..14ac3fa8 100644
 --- a/halo/configs/distillation.py
 +++ b/halo/configs/distillation.py
 @@ -77,6 +77,29 @@ class SDPGArguments(ValidatedConfig):
@@ -49,7 +49,7 @@ index 1e41203..14ac3fa 100644
          require_int(
              type(self).__name__,
 diff --git a/halo/model_loading/parallel/peft_setup.py b/halo/model_loading/parallel/peft_setup.py
-index 19bda12..bd7168f 100644
+index 19bda128..6bc98ffe 100644
 --- a/halo/model_loading/parallel/peft_setup.py
 +++ b/halo/model_loading/parallel/peft_setup.py
 @@ -2,6 +2,8 @@
@@ -61,25 +61,44 @@ index 19bda12..bd7168f 100644
  import contextlib
  import copy
  import warnings
-@@ -494,6 +496,16 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
+@@ -494,6 +496,7 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
          model = prepare_model_for_kbit_training(model, **prepare_kwargs)
  
      model = get_peft_model(model, peft_config)
-+    init_adapter = os.environ.get("HALO_INIT_ADAPTER")
-+    if init_adapter:  # OPSE rounds: continue the previous round's adapter on the unchanged base
-+        from peft import set_peft_model_state_dict
-+        from safetensors.torch import load_file
-+
-+        result = set_peft_model_state_dict(model, load_file(os.path.join(init_adapter, "adapter_model.safetensors")))
-+        missing = [k for k in result.missing_keys if "lora_" in k]
-+        if missing or result.unexpected_keys:
-+            raise RuntimeError(f"HALO_INIT_ADAPTER {init_adapter}: missing {missing[:3]}, unexpected {result.unexpected_keys[:3]}")
-+        print(f"[opse] loaded adapter weights from {init_adapter}", flush=True)
++    load_init_adapter(model)
  
      casted = bool(getattr(args, "bf16", False) and getattr(model, "is_loaded_in_4bit", False))
      if casted:
+@@ -501,6 +504,27 @@ def build_peft_model(model, peft_config, args, *, merge_existing: bool = True):
+     return model, casted
+ 
+ 
++def load_init_adapter(model) -> bool:
++    """OPSE rounds: copy the adapter saved at ``$HALO_INIT_ADAPTER`` into ``model``'s freshly built LoRA, so a round
++    continues the previous round's adapter on the unchanged base. Returns whether anything was loaded; raises when
++    the saved adapter does not cover every LoRA tensor of the model or carries tensors the model lacks."""
++    init_adapter = os.environ.get("HALO_INIT_ADAPTER")
++    if not init_adapter:
++        return False
++    from peft import set_peft_model_state_dict
++    from safetensors.torch import load_file
++
++    if not isinstance(model, PeftModel):
++        raise RuntimeError(f"HALO_INIT_ADAPTER={init_adapter} needs a PEFT model, got {type(model).__name__}")
++    state = load_file(os.path.join(init_adapter, "adapter_model.safetensors"))
++    result = set_peft_model_state_dict(model, state)
++    missing = [k for k in result.missing_keys if "lora_" in k]
++    if missing or result.unexpected_keys:
++        raise RuntimeError(f"HALO_INIT_ADAPTER {init_adapter}: missing {missing[:3]}, unexpected {result.unexpected_keys[:3]}")
++    print(f"[opse] loaded {len(state)} adapter tensors from {init_adapter}", flush=True)
++    return True
++
++
+ def prepare_policy_model(model, peft_config, args, *, disable_dropout: bool, merge_existing: bool = True):
+     """A policy wrapped by ``peft_config`` when given, dropout disabled on request; returns
+     ``(model, casted_to_bf16)``. ``gradient_checkpointing_enable`` installs the input-grad hook frozen embeddings need,
 diff --git a/halo/trainers/distillation/divergences.py b/halo/trainers/distillation/divergences.py
-index eaf280c..a24cea2 100644
+index eaf280c0..a24cea25 100644
 --- a/halo/trainers/distillation/divergences.py
 +++ b/halo/trainers/distillation/divergences.py
 @@ -177,11 +177,17 @@ def teacher_topk_loss(
@@ -123,7 +142,7 @@ index eaf280c..a24cea2 100644
  
  def uses_hard_labels(loss_fn: Callable) -> bool:
 diff --git a/halo/trainers/distillation/opd_term.py b/halo/trainers/distillation/opd_term.py
-index 5c41f77..36827f2 100644
+index 5c41f771..36827f26 100644
 --- a/halo/trainers/distillation/opd_term.py
 +++ b/halo/trainers/distillation/opd_term.py
 @@ -28,14 +28,26 @@ def beta_warmup_decay(
@@ -170,10 +189,28 @@ index 5c41f77..36827f2 100644
      def _opd_beta(self) -> float:
          return beta_warmup_decay(
 diff --git a/halo/trainers/distillation/self_distillation.py b/halo/trainers/distillation/self_distillation.py
-index fff36d6..5051a1e 100644
+index fff36d66..624ce876 100644
 --- a/halo/trainers/distillation/self_distillation.py
 +++ b/halo/trainers/distillation/self_distillation.py
-@@ -233,8 +233,10 @@ class DistributedSelfDistillationTrainer(
+@@ -9,6 +9,7 @@ from dataclasses import dataclass
+ import torch
+ from transformers.modeling_outputs import CausalLMOutputWithPast
+ 
++from halo.model_loading.parallel.peft_setup import load_init_adapter
+ from halo.configs.distillation import SelfDistillScriptArguments
+ from halo.data.turn_markers import resolve_eos_token_ids
+ from halo.data.vlm_render import SEQUENCE_ALIGNED_VISION_KEYS
+@@ -140,6 +141,9 @@ class DistributedSelfDistillationTrainer(
+         self._vision_replay = False
+ 
+         super().__init__(*args, **kwargs)
++        # TRL's SFTTrainer wraps the model with peft.get_peft_model itself, bypassing build_peft_model, so the
++        # OPSE adapter continuation is applied here, before train() builds the optimizer.
++        load_init_adapter(self.accelerator.unwrap_model(self.model))
+ 
+         # Every rank builds the same collator, so this refusal is world-uniform and needs no collective.
+         if self.sdpg.sdpg_beta_base != 0.0 and not getattr(self.data_collator, "builds_teacher_branch", False):
+@@ -233,8 +237,10 @@ class DistributedSelfDistillationTrainer(
                  model, model_inputs, labels, teacher, real, confidence_weights, reuse
              )
  
@@ -185,7 +222,7 @@ index fff36d6..5051a1e 100644
          if opd_loss is not None:
              beta = self._opd_beta()
              loss = loss + beta * opd_loss
-@@ -249,6 +251,22 @@ class DistributedSelfDistillationTrainer(
+@@ -249,6 +255,22 @@ class DistributedSelfDistillationTrainer(
              return loss, student_outputs
          return loss
  
@@ -208,7 +245,7 @@ index fff36d6..5051a1e 100644
      def _full_logits_losses(self, model, model_inputs, labels, teacher, real, confidence_weights, reuse):
          """``(student outputs, sft, opd or None, reference or None)`` from every model's full logits."""
          self._vision_record, self._vision_replay = reuse, False
-@@ -262,7 +280,7 @@ class DistributedSelfDistillationTrainer(
+@@ -262,7 +284,7 @@ class DistributedSelfDistillationTrainer(
          # The teacher forward is a collective: config-gated, never batch-gated, so every rank enters it.
          if self.sdpg.sdpg_beta_base != 0.0:
              self._vision_replay = reuse
@@ -217,7 +254,7 @@ index fff36d6..5051a1e 100644
                  teacher_logits = split_rows_head(model(**_teacher_inputs(model_inputs, teacher)).logits, real)
              self._vision_replay = False
              self._vision_cache = None
-@@ -376,7 +394,7 @@ class DistributedSelfDistillationTrainer(
+@@ -376,7 +398,7 @@ class DistributedSelfDistillationTrainer(
          if teacher_inputs is not None:
              self._vision_replay = reuse
              # Eval mode turns the adapters' dropout off for the teacher's head inputs too.

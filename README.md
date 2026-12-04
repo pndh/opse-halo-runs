@@ -28,3 +28,7 @@ Match the paper on all four: frozen teacher (LoRA disabled during the teacher pa
 Halo allows it, lower LR, on-policy rollouts if feasible. Abort automatically if sft_loss doubles.
 
 `halo_patch.diff` is against the Halo commit in `halo_commit.txt`. The collapsed LoRA and raw eval dumps are kept offline.
+
+## v2 (2026-12-04)
+
+The fixed run lives in `v2/`. See [`v2/NOTES.md`](v2/NOTES.md) for the run log: smoke tests, the three bugs they caught, and the full run's progress.
