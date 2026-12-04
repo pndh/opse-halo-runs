@@ -48,6 +48,27 @@ accumulation 32, warmup 5 steps in round 1 only. Then quick eval (avg@4, seed 17
 (avg@16, seed 17). `RESUME=1`: a relaunch skips finished rounds and evals.
 
 - Setup 19:15–19:16, round-1 rollouts from 19:16 (~14 min for 632 samples).
+- About 27 min per round: rollouts 14 min, training 8–12 min, merge 1 min.
+
+| Round | Rollouts from | Completed within 8k | Mean tokens | Greedy repetition | sft_loss first → last | opd_loss first → last |
+|---|---|---|---|---|---|---|
+| 1 | base | 528/632 (0.835) | 5,828 | 0.061 | 0.249 → 0.308 | −0.0005 → −0.0073 |
+| 2 | round-1 model | 401/632 (0.634) | 5,982 | 0.015 | 0.418 → 0.558 | −0.0043 → −0.0094 |
+
+**Cancelled at 20:05 UTC, during round-3 rollouts.** No bug, but a drift that sped up:
+- `opd_loss` falls on every step and goes further below zero, while `sft_loss` (the model's NLL on its own samples)
+  rises within and across rounds. That is run 1's collapse signature, about 5–10× slower so far.
+- The round-1 model finishes far fewer answers within 8k tokens (84% → 63%). It isn't looping (repetition is down);
+  it runs long.
+- Likely mechanism (not yet proven): the 0.05 clip removes the gradient on tokens where the hinted teacher strongly
+  disagrees, so the student can lower the loss by moving probability away from exactly those tokens, which are often
+  its own sampled ones. The clipped sum then goes below zero while the real KL doesn't shrink.
+- Gap in our safety net: the collapse alarm takes its baseline from the first 32 micro-batches of each round, so it
+  can't see a drift that builds up across rounds.
+
+Next: quick eval (avg@4) of base, round 1 and round 2 (job `6b131d515f905d980056ec3f`, `EVAL_ROUNDS="1 2"`) to see
+whether the drift costs accuracy. If it does, v3 anchors the student: `sdpg_sft_coef` ≈ 0.1, or Halo's
+`reference_kl_coef` to the base model, plus an alarm baseline carried across rounds.
 
 ## Costs (HF credits on huynp2, H200 at $5/h)
 
@@ -57,7 +78,8 @@ accumulation 32, warmup 5 steps in round 1 only. Then quick eval (avg@4, seed 17
 | smoke, attempt 2 | 1 h 45 min | bug 2 (hang), cancelled |
 | smoke, attempt 3 | 15 min | passed, but showed bug 3 |
 | smoke 2 | 13 min | passed, continuation verified |
-| full | running | |
+| full | 50 min | rounds 1–2 done, cancelled for drift |
+| quick eval base, r1, r2 | running | |
 
 About $12 spent before the full run.
 
