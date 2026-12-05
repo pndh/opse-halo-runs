@@ -1,7 +1,7 @@
 """One OPSE round's on-policy rollouts (vLLM venv). For every pool problem, n samples from the CURRENT student
 (paper sampling: T=1.0, top-p 0.95, top-k 20), problem-only prompt. Writes Halo self-distillation rows
 {messages:[user, assistant], hint, answer:""} for completed rollouts, plus a health report: completion rate,
-mean length, and greedy answers to 3 problems with a repetition score (a collapsed model loops).
+length percentiles, and 16 greedy canaries at the full budget (repetition score, length, finished, answer).
 
 --select majority_short (v4, label-free "shorter and correct"): per problem, the most common final \\boxed{} answer
 among completed rollouts is taken as the pseudo-label when at least --min-agree rollouts and half of the completed ones
@@ -92,16 +92,22 @@ def main():
     with open(a.out, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    # Greedy loop check on 16 problems (3 was too noisy: one looping greedy sample is common even for the base model).
-    greedy = llm.chat(msgs[:16], SamplingParams(temperature=0, max_tokens=2048))
+    # Greedy canaries: the same 16 problems every round, greedy at the full rollout budget. A looping check (3 was too
+    # noisy: one looping greedy sample is common even for the base model) and a fixed-input length probe: unlike the
+    # sampled rollouts, a change in their length or finish rate across rounds comes from the model alone.
+    greedy = llm.chat(msgs[:16], SamplingParams(temperature=0, max_tokens=a.max_tokens))
     g = [{"head": o.outputs[0].text[:300], "tail": o.outputs[0].text[-300:],
-          "repetition": round(repetition(o.outputs[0].text), 3)} for o in greedy]
+          "repetition": round(repetition(o.outputs[0].text), 3), "tokens": len(o.outputs[0].token_ids),
+          "finished": o.outputs[0].finish_reason == "stop", "answer": boxed(o.outputs[0].text)} for o in greedy]
     rep = {"samples": len(lens), "completed": done, "completion_rate": round(done / max(len(lens), 1), 3),
            "mean_tokens": round(statistics.mean(lens), 1), "greedy": g,
            "select": a.select, "rows_kept": len(rows), "problems_with_majority": voted,
            "mean_tokens_kept": round(statistics.mean(kept_lens), 1) if kept_lens else 0,
            "max_greedy_repetition": max(x["repetition"] for x in g),
-           "greedy_looping_frac": round(sum(x["repetition"] > 0.5 for x in g) / len(g), 3)}
+           "greedy_looping_frac": round(sum(x["repetition"] > 0.5 for x in g) / len(g), 3),
+           "canary_finished_frac": round(sum(x["finished"] for x in g) / len(g), 3),
+           "canary_mean_tokens": round(statistics.mean(x["tokens"] for x in g), 1),
+           "p50_tokens": int(statistics.median(lens)), "p90_tokens": int(sorted(lens)[int(0.9 * (len(lens) - 1))])}
     json.dump(rep, open(a.report, "w"), indent=1)
     print("[gen]", json.dumps({k: v for k, v in rep.items() if k not in ("greedy", "greedy_looping_frac")}), "greedy_rep", rep["max_greedy_repetition"], "looping", rep["greedy_looping_frac"], flush=True)
 

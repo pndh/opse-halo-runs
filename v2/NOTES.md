@@ -189,3 +189,14 @@ v3 round 2 is the best model so far. HMMT26 doesn't move for any variant.
 A small SFT term on the student's own rollouts that finished within 6k, to teach it to stop where concise answers stop
 and to anchor it to its own outputs. Up to 4 rounds from base; question: does it get past round 2 without the length
 runaway that stopped v2 and v3?
+
+## Monitoring (Dec 5)
+- `log_round.py`: per-round row -> `$OUT/rounds.jsonl` (+ Trackio when `TRACKIO=1`). Health stage runs before training:
+  stops (exit 3, last good round still gets evaluated) if completion < `LEN_ALARM` (0.6) x round 1 or greedy canaries finish
+  < `CANARY_ALARM` (0.5) x round 1. Replayed on v3: would have stopped round 3 (0.29 vs 0.54) and evaluated round 2.
+- `gen_round.py`: 16 greedy canaries at the full rollout budget (tokens, finished, answer), p50/p90 rollout length.
+- Trackio local mode (hosted Gradio Space needs HF PRO, 402): DB in `$OUT/trackio`, synced every 5 min; view with
+  `./monitor.sh RUN...`. Trainer per-step curves via `report_to: trackio`. `trackio freeze` later for a static writeup link.
+- `MODEL_REPO` env picks the base model (for 3B/14B scaling).
+- Smoke `smoke-mon` (job 6b137dfcdccc34da945099c1, ~13 min) verified all of it on the H200 image.
+- HF billing check (Dec 5 02:30 UTC): $63.92 spent (767 H200 min), $86.08 left on the coupon.
