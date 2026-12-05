@@ -203,3 +203,22 @@ runaway that stopped v2 and v3?
 
 - Docent: collection "OPSE math evals (avg@4)" https://docent.transluce.org/collection/c2d597ad-acc1-4715-b3b7-d51688a96d0a (2608 answers: base/v2/v3/v4 quick evals; script v2/docent/ingest_evals.py)
 - Docent cut-off analysis (plan 656f1a9a): v2 cut-offs 50% repetitive reconsideration vs v3 32%; only 9% (v2) / 3% (v3) of cut-off answers had reached the gold answer.
+
+## Dec 5 overnight: τ²-bench harness + self-rewarded GDPO (autonomous session)
+### τ²-bench smoke (job 6b13badedccc34da94519f86, ~11 min H200 ≈ $1)
+- Harness: tau2-bench @65e418b, agent = Ministral served by vLLM 0.34 (`--tool-call-parser mistral`, tool-call probe
+  passes for base and v3), customer simulator AND tau2's judges = Meta Muse Spark 1.3 via api.meta.ai
+  (`tau2_meta_patch.py` repoints the NL-assertion / communication / env-interface judges). Not comparable to the
+  GPT-4.1 leaderboard; fine for base-vs-ours on identical settings. Script: `tau2_run.sh` (TAU2=1 mode).
+- 2 tasks x 3 domains, 1 trial: base 4/6, v3 5/6 (far too small to compare pass rates).
+- Signal worth following: same tool-call count (47 vs 46) but v3 writes 2.3x the agent text (43.2k vs 19.1k chars).
+  The math length runaway transfers to tool use -> motivates the brevity reward below.
+### Self-rewarded GDPO (label-free), new stage after OPSE
+- Idea: OPSE made the model more accurate but longer than base. GDPO (arXiv 2601.05242) trains several rewards at once by
+  normalizing each within the group before summing. Our three rewards need no labels: finish (stopped with \boxed{}),
+  agree (matches the group's majority answer), brief (agree x (1 - tokens/max)). Brevity only pays when the answer agrees.
+- Implementation: `gen_round.py --select gdpo` (rows for Halo offline GRPO), `gdpo_rounds.sh`, `train_gdpo.yaml`
+  (offline GRPO, LoRA r64, loss_type grpo = no long-answer bias, z_norm, kl 0), job mode GDPO=1 starting from v3 r2 merged.
+- Smoke 1 failed by my config (4k token cap, v3 needs ~5k+). Smoke 2 (24 problems x 4, 8k cap) passed end to end.
+- v3's own rollouts finish only 31% at 8k tokens (the runaway), so the full run uses a 12k cap.
+- Full run `gdpo1` (job 6b13bfc85f905d98005991af): 2 rounds x 158 problems x 8 samples, GA 64, quick eval after.

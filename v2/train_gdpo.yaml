@@ -1,0 +1,43 @@
+# Self-rewarded GDPO round on Halo offline GRPO: Ministral 3 8B (start = OPSE v3 round 2, merged), LoRA, one GPU.
+# Rows come from gen_round.py --select gdpo: every sample of a problem with GDPO-combined label-free rewards
+# (finish / agree-with-majority / brief-if-agree, each z-normalized in the group before summing).
+model_name_or_path: __MODEL__
+attn_implementation: sdpa
+dataset: __DATA__
+test_size: 0.02
+
+advantage_method: z_norm          # rewards are already GDPO-normalized per reward; this rescales the sum per group
+loss_type: grpo                   # each completion weighs the same whatever its length (no long-answer bias)
+kl_beta: 0.0                      # LoRA on a frozen base is the anchor
+initial_min_log_prob: -0.5
+max_prompt_length: 1024
+max_completion_length: __GENMAX__
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: __GA__
+learning_rate: 5.0e-06
+lr_scheduler_type: constant_with_warmup
+warmup_steps: __WARMUP__
+max_grad_norm: 0.1
+num_train_epochs: 1
+max_steps: __MAXSTEPS__
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+use_chunked_grpo_logprobs: true
+bf16: true
+seed: __SEED__
+
+output_dir: __OUT__
+save_strategy: steps
+save_steps: 100000
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none

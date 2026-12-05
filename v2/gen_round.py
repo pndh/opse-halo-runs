@@ -3,6 +3,13 @@
 {messages:[user, assistant], hint, answer:""} for completed rollouts, plus a health report: completion rate,
 length percentiles, and 16 greedy canaries at the full budget (repetition score, length, finished, answer).
 
+--select gdpo (self-rewarded GDPO): writes Halo offline-GRPO rows {prompt, completions, rewards}, one row per problem
+with ALL n samples. Three label-free rewards per sample: finish (stopped with a \\boxed{} answer), agree (its answer is
+the group's majority answer, needing --min-agree votes and half of the finished samples), brief (agree x (1 - tokens /
+max_tokens), so brevity only pays when the answer agrees). GDPO (arXiv 2601.05242): each reward is z-normalized
+within the group separately, then summed; the trainer's per-group z_norm then rescales the sum. Problems without a
+majority are dropped (no trustworthy pseudo-label).
+
 --select majority_short (v4, label-free "shorter and correct"): per problem, the most common final \\boxed{} answer
 among completed rollouts is taken as the pseudo-label when at least --min-agree rollouts and half of the completed ones
 give it; only the --keep shortest rollouts with that answer are kept. Problems without such a majority are dropped.
@@ -48,6 +55,33 @@ def majority_short(cands, keep, min_agree):
     return agree[:keep], (ans, cnt)
 
 
+def gdpo_row(prompt, outputs, max_tokens, min_agree):
+    """One offline-GRPO row with GDPO rewards (see module doc), or None when the group has no majority answer."""
+    fin = [c.finish_reason == "stop" and boxed(c.text) is not None for c in outputs]
+    ans = [norm(boxed(c.text)) if f else None for c, f in zip(outputs, fin)]
+    votes = collections.Counter(x for x in ans if x is not None)
+    st = collections.Counter(groups=1)
+    if not votes:
+        st["no_answer"] += 1; return None, st
+    maj, cnt = votes.most_common(1)[0]
+    if cnt < min_agree or 2 * cnt < sum(fin):
+        st["no_majority"] += 1; return None, st
+    comps = {"finish": [float(f) for f in fin], "agree": [float(x == maj) for x in ans]}
+    comps["brief"] = [g * (1 - len(c.token_ids) / max_tokens) for g, c in zip(comps["agree"], outputs)]
+    total = [0.0] * len(outputs)
+    for vals in comps.values():  # decoupled: each reward normalized within the group on its own
+        m = statistics.mean(vals); sd = statistics.pstdev(vals)
+        if sd > 1e-6:
+            total = [t + (v - m) / sd for t, v in zip(total, vals)]
+    if max(total) - min(total) < 1e-6:
+        st["tied"] += 1; return None, st
+    st["kept"] += 1; st["agree_samples"] += int(sum(comps["agree"])); st["samples"] += len(outputs)
+    return {"prompt": [{"role": "user", "content": prompt}],
+            "completions": [[{"role": "assistant", "content": c.text}] for c in outputs],
+            "rewards": [round(t, 4) for t in total], "majority": maj, "votes": cnt,
+            "reward_parts": {k: [round(v, 4) for v in vals] for k, vals in comps.items()}}, st
+
+
 def repetition(text, n=20):
     """Share of repeated 20-char windows: ~0 for prose/math, -> 1 for loops like '---\\n---\\n'."""
     w = [text[i:i + n] for i in range(0, max(len(text) - n, 0), n)]
@@ -61,7 +95,7 @@ def main():
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-tokens", type=int, default=8192)
-    ap.add_argument("--select", choices=["all", "majority_short"], default="all")
+    ap.add_argument("--select", choices=["all", "majority_short", "gdpo"], default="all")
     ap.add_argument("--keep", type=int, default=2)
     ap.add_argument("--min-agree", type=int, default=3)
     a = ap.parse_args()
@@ -74,7 +108,17 @@ def main():
     sp = SamplingParams(n=a.n, temperature=1.0, top_p=0.95, top_k=20, max_tokens=a.max_tokens, seed=a.seed)
     outs = llm.chat(msgs, sp)
     rows, lens, done, voted, kept_lens = [], [], 0, 0, []
+    gstat = collections.Counter()
     for p, o in zip(pool, outs):
+        if a.select == "gdpo":
+            for c in o.outputs:
+                lens.append(len(c.token_ids)); done += c.finish_reason == "stop"
+            row, st = gdpo_row(p["prompt"], o.outputs, a.max_tokens, a.min_agree)
+            gstat.update(st)
+            if row:
+                voted += 1; rows.append(row)
+                kept_lens += [len(c.token_ids) for c in o.outputs]
+            continue
         cands = []
         for c in o.outputs:
             lens.append(len(c.token_ids))
@@ -101,7 +145,7 @@ def main():
           "finished": o.outputs[0].finish_reason == "stop", "answer": boxed(o.outputs[0].text)} for o in greedy]
     rep = {"samples": len(lens), "completed": done, "completion_rate": round(done / max(len(lens), 1), 3),
            "mean_tokens": round(statistics.mean(lens), 1), "greedy": g,
-           "select": a.select, "rows_kept": len(rows), "problems_with_majority": voted,
+           "select": a.select, "rows_kept": len(rows), "problems_with_majority": voted, "gdpo": dict(gstat),
            "mean_tokens_kept": round(statistics.mean(kept_lens), 1) if kept_lens else 0,
            "max_greedy_repetition": max(x["repetition"] for x in g),
            "greedy_looping_frac": round(sum(x["repetition"] > 0.5 for x in g) / len(g), 3),

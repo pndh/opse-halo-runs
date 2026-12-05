@@ -25,6 +25,8 @@ if [ "${TRACKIO:-0}" = 1 ]; then
 fi
 wait $PV $PM; grep -q VLLM_OK $OUT/setup_vllm.log && grep -q MODEL_DONE $OUT/setup_model.log || { tail -5 $OUT/setup_*.log; stage "SETUP FAILED (vllm/model)"; exit 1; }
 export BASE=/models/ministral
+# TAU2=1: τ²-bench base vs round TAU2_ROUND (adapter restored with RESUME=1 RESUME_FROM=<run>), no training.
+[ "${TAU2:-0}" = 1 ] && { bash $CODE/tau2_run.sh; exit $?; }
 ev(){ ( cd $CODE && _ev "$@" ); }
 _ev(){ [ -f $OUT/evals/$1/math.json ] && { echo "[resume] $1 eval exists, skipping"; grep "\[eval\]" $OUT/evals/$1.log; return; }
     mkdir -p $OUT/evals/$1
@@ -46,6 +48,27 @@ if [ -n "${EVAL_ROUNDS:-}" ]; then
     ev r${r}$SFX /dev/shm/merged $K
   done
   stage "EVAL DONE"; exit 0
+fi
+# GDPO=1: self-rewarded GDPO rounds starting from an OPSE round (GDPO_FROM run, GDPO_FROM_ROUND adapter, merged), then a
+# quick eval of the last good round. GDPO_SMOKE=1: 24 problems x 4 samples, 3 steps, no eval.
+if [ "${GDPO:-0}" = 1 ]; then
+  SRC=runs/${GDPO_FROM:-v3}/adapter_r${GDPO_FROM_ROUND:-2}
+  hf download $REPO --repo-type dataset --include "$SRC/*" --local-dir /init > /dev/null 2>&1
+  [ -f /init/$SRC/adapter_model.safetensors ] || { stage "GDPO FAILED (no $SRC)"; exit 1; }
+  stage "merge start model ($SRC)"
+  python3 $CODE/merge_lora.py --base $BASE --ckpt /init/$SRC --out /models/start > $W/start_merge.log 2>&1 \
+    || { tail -5 $W/start_merge.log; stage "GDPO FAILED (start merge)"; exit 1; }
+  export START=/models/start
+  if [ "${GDPO_SMOKE:-0}" = 1 ]; then
+    head -24 $CODE/data/pool.jsonl > $W/pool.jsonl
+    ROUNDS=1 N=4 GA=8 MAXSTEPS=3 GEN_MAX=8192 MIN_AGREE=2 POOL=$W/pool.jsonl bash $CODE/gdpo_rounds.sh || exit 1
+    stage "GDPO SMOKE DONE"; exit 0
+  fi
+  ROUNDS=${ROUNDS:-2} N=${OPSE_N:-8} GA=${OPSE_GA:-64} MAXSTEPS=-1 POOL=$CODE/data/pool.jsonl bash $CODE/gdpo_rounds.sh; rc=$?
+  [ $rc = 0 ] || [ $rc = 3 ] || exit 1
+  R=$(cat $W/last_round)
+  [ "$R" -gt 0 ] || { stage "GDPO FAILED (no good round)"; exit 1; }
+  stage "quick eval (avg@4)"; ev r${R}_quick /dev/shm/merged 4; stage "QUICK DONE"; exit 0
 fi
 if [ "${SMOKE:-0}" = 1 ]; then
   head -40 $CODE/data/pool.jsonl > $W/pool.jsonl
