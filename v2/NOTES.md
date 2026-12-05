@@ -174,3 +174,18 @@ Next (22:50 UTC): avg@16 of v3 round 2 (job `6b1342945f905d98005784bf`), v3 roun
   the KL is taken. Nothing trains the student to stop where they stop. Majority-agreeing problems also skew easy
   (77/158), so v4 saw fewer hard problems than v3.
 - **Base avg@16 (seed 17): 39.4** (AMC 78.6, AIME24 36.0, AIME25 30.6, AIME26 31.9, HMMT 19.9). Paper: 38.7; run 1: 39.2.
+
+### avg@16 (seed 17, 16k max), 00:32 UTC
+
+| | AMC23 | AIME24 | AIME25 | AIME26 | HMMT26 | Avg | vs base | Eval time (1×H200) |
+|---|---|---|---|---|---|---|---|---|
+| Base | 78.6 | 36.0 | 30.6 | 31.9 | 19.9 | **39.4** | | 52 min |
+| v2 round 2 | 83.6 | 42.1 | 36.7 | 40.0 | 19.7 | **44.4** | +5.0 | 2 h 09 min |
+| v3 round 2 | 81.2 | 47.1 | 40.0 | 41.7 | 19.5 | **45.9** | **+6.5** | 1 h 42 min |
+
+v3 round 2 is the best model so far. HMMT26 doesn't move for any variant.
+
+## v5: v3 + `sdpg_sft_coef: 0.1`, job `6b135c515f905d980057fcff` (from 00:38 UTC)
+A small SFT term on the student's own rollouts that finished within 6k, to teach it to stop where concise answers stop
+and to anchor it to its own outputs. Up to 4 rounds from base; question: does it get past round 2 without the length
+runaway that stopped v2 and v3?
