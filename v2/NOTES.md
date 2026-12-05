@@ -202,3 +202,4 @@ runaway that stopped v2 and v3?
 - HF billing check (Dec 5 02:30 UTC): $63.92 spent (767 H200 min), $86.08 left on the coupon.
 
 - Docent: collection "OPSE math evals (avg@4)" https://docent.transluce.org/collection/c2d597ad-acc1-4715-b3b7-d51688a96d0a (2608 answers: base/v2/v3/v4 quick evals; script v2/docent/ingest_evals.py)
+- Docent cut-off analysis (plan 656f1a9a): v2 cut-offs 50% repetitive reconsideration vs v3 32%; only 9% (v2) / 3% (v3) of cut-off answers had reached the gold answer.
