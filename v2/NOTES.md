@@ -200,3 +200,5 @@ runaway that stopped v2 and v3?
 - `MODEL_REPO` env picks the base model (for 3B/14B scaling).
 - Smoke `smoke-mon` (job 6b137dfcdccc34da945099c1, ~13 min) verified all of it on the H200 image.
 - HF billing check (Dec 5 02:30 UTC): $63.92 spent (767 H200 min), $86.08 left on the coupon.
+
+- Docent: collection "OPSE math evals (avg@4)" https://docent.transluce.org/collection/c2d597ad-acc1-4715-b3b7-d51688a96d0a (2608 answers: base/v2/v3/v4 quick evals; script v2/docent/ingest_evals.py)
